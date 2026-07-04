@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>청개구리 소장의 비건 한식 판별 연구소</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Gowun Batang -->
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@300;400;600;700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for dynamic web audio SFX -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+            background-color: #f4f6f0;
+        }
+        .serif-font {
+            font-family: 'Gowun Batang', serif;
+        }
+        /* Custom scrollbar for explanations */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 text-slate-800">
+
+<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-emerald-800 flex flex-col justify-between min-h-[650px] relative">
+    
+    <!-- Header decoration -->
+    <div class="bg-emerald-800 text-emerald-50 px-6 py-4 flex items-center justify-between border-b-2 border-emerald-900">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">🐸</span>
+            <div>
+                <h1 class="font-bold text-sm tracking-wide uppercase text-emerald-300">비건 요리 연구소</h1>
+                <p class="serif-font text-lg font-bold leading-none mt-0.5">청개구리 소장의 판별실</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span id="score-badge" class="bg-emerald-700 text-xs px-2.5 py-1 rounded-full font-bold">점수: 0 / 5</span>
+            <button id="mute-btn" onclick="toggleMute()" class="text-emerald-300 hover:text-white transition-colors">
+                <i id="mute-icon" class="fas fa-volume-up"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="start-screen" class="p-6 flex flex-col items-center justify-center flex-grow text-center">
+        <!-- Frog Character Animation Holder -->
+        <div class="relative w-44 h-44 mb-6">
+            <div class="absolute inset-0 bg-emerald-100 rounded-full animate-ping opacity-25"></div>
+            <!-- Interactive Frog Chef SVG -->
+            <svg id="frog-avatar-start" class="w-full h-full drop-shadow-lg" viewBox="0 0 200 200">
+                <!-- Outer Shadow -->
+                <ellipse cx="100" cy="170" rx="60" ry="15" fill="#e2e8f0" />
+                <!-- Frog Body -->
+                <ellipse cx="100" cy="130" rx="55" ry="40" fill="#4ade80" />
+                <ellipse cx="100" cy="130" rx="43" ry="30" fill="#86efac" />
+                <!-- Frog Head -->
+                <ellipse cx="100" cy="95" rx="50" ry="35" fill="#4ade80" />
+                <!-- Eyes -->
+                <circle cx="65" cy="70" r="18" fill="#4ade80" />
+                <circle cx="135" cy="70" r="18" fill="#4ade80" />
+                <circle cx="65" cy="70" r="12" fill="#ffffff" />
+                <circle cx="135" cy="70" r="12" fill="#ffffff" />
+                <!-- Pupils -->
+                <circle cx="65" cy="70" r="6" fill="#1e293b" />
+                <circle cx="135" cy="70" r="6" fill="#1e293b" />
+                <!-- Rosy Cheeks -->
+                <circle cx="58" cy="102" r="7" fill="#f472b6" opacity="0.6" />
+                <circle cx="142" cy="102" r="7" fill="#f472b6" opacity="0.6" />
+                <!-- Smiling Mouth -->
+                <path d="M 80 105 Q 100 120 120 105" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none" />
+                <!-- Chef Hat -->
+                <path d="M 70 55 Q 100 30 130 55 L 125 65 L 75 65 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+                <rect x="78" y="58" width="44" height="7" rx="2" fill="#cbd5e1" />
+                <!-- Mini Spoon -->
+                <path d="M 145 110 L 165 140" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+                <ellipse cx="165" cy="140" rx="8" ry="12" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2" />
+            </svg>
+        </div>
+
+        <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full mb-2">경력 30년 비건 요리 연구가의 도전장</span>
+        <h2 class="serif-font text-2xl font-bold text-emerald-950 leading-tight">숨은 동물성 찾기!<br>청개구리 소장의 비건 한식 판별</h2>
+        <p class="text-sm text-slate-600 mt-4 px-4 leading-relaxed">
+            "반갑네 후배님! 비건을 지향한 지 벌써 5년이나 되었다고? 아주 기특하구먼. 겉으로는 완벽한 채식 같아 보여도 한식에는 숨겨진 함정이 많다네. 자네의 내공을 한번 검증해 보겠네!"
+        </p>
+
+        <div class="mt-8 w-full px-6">
+            <button onclick="startGame()" class="w-full bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-emerald-200 transition-all text-lg flex items-center justify-center gap-2">
+                <span>연구소 입장하기</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden p-6 flex-col justify-between flex-grow">
+        <!-- Progress Bar -->
+        <div class="w-full mb-4">
+            <div class="flex justify-between text-xs text-slate-500 font-bold mb-1">
+                <span id="progress-text">문제 1 / 5</span>
+                <span id="progress-percent">0% 완료</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div id="progress-bar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Cheong-gae-guri & Dialogue bubble -->
+        <div class="flex items-start gap-3 bg-emerald-50 rounded-2xl p-4 border border-emerald-100 shadow-sm relative mb-4">
+            <!-- Dynamic SVG Frog Reactor -->
+            <div class="w-20 h-20 flex-shrink-0 bg-white rounded-full border-2 border-emerald-200 overflow-hidden flex items-center justify-center p-1">
+                <svg id="frog-reactor" class="w-full h-full" viewBox="0 0 200 200">
+                    <!-- Head base -->
+                    <ellipse cx="100" cy="110" rx="65" ry="50" fill="#4ade80" />
+                    <!-- Eyes base -->
+                    <circle cx="60" cy="70" r="22" fill="#4ade80" />
+                    <circle cx="140" cy="70" r="22" fill="#4ade80" />
+                    <circle cx="60" cy="70" r="15" fill="#ffffff" />
+                    <circle cx="140" cy="70" r="15" fill="#ffffff" />
+                    <!-- Dynamic Pupils (controlled by JS) -->
+                    <circle id="pupil-l" cx="60" cy="70" r="8" fill="#1e293b" />
+                    <circle id="pupil-r" cx="140" cy="70" r="8" fill="#1e293b" />
+                    <!-- Rosy Cheeks -->
+                    <circle cx="50" cy="120" r="10" fill="#f472b6" opacity="0.6" />
+                    <circle cx="150" cy="120" r="10" fill="#f472b6" opacity="0.6" />
+                    <!-- Dynamic Mouth (controlled by JS) -->
+                    <path id="frog-mouth" d="M 80 125 Q 100 135 120 125" stroke="#1e293b" stroke-width="5" stroke-linecap="round" fill="none" />
+                    <!-- Chef Hat -->
+                    <path d="M 75 50 Q 100 25 125 50 L 120 60 L 80 60 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+                </svg>
+            </div>
+            <!-- Speech Bubble -->
+            <div class="flex-grow">
+                <h4 class="font-bold text-xs text-emerald-800 flex items-center gap-1">
+                    <span>청개구리 소장님</span>
+                    <span id="frog-expression-badge" class="bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded text-[9px] font-bold">궁금</span>
+                </h4>
+                <p id="dialogue-text" class="text-xs text-slate-700 mt-1 leading-relaxed font-semibold">
+                    "자네, 첫 번째 요리를 준비해 왔네. 눈 크게 뜨고 맞춰보게나!"
+                </p>
+            </div>
+        </div>
+
+        <!-- Dish Info Card -->
+        <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-200/60 shadow-inner flex flex-col items-center flex-grow justify-center mb-6">
+            <span id="dish-icon" class="text-5xl mb-3 drop-shadow-md">🍲</span>
+            <h3 id="dish-name" class="serif-font text-xl font-extrabold text-amber-950 tracking-wide text-center">도토리묵무침</h3>
+            <p id="dish-description" class="text-xs text-slate-600 mt-2 text-center max-w-xs leading-relaxed">
+                탱글한 도토리묵에 상추, 당근을 썰어 넣고 간장과 참기름, 고춧가루로 가볍게 버무려낸 향토 음식이라네.
+            </p>
+        </div>
+
+        <!-- Action Choice Buttons -->
+        <div id="choice-buttons" class="grid grid-cols-2 gap-4">
+            <button onclick="submitAnswer(true)" class="group bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-white p-4 rounded-2xl shadow-md hover:shadow-emerald-100 flex flex-col items-center justify-center transition-all">
+                <span class="text-3xl mb-1 group-hover:scale-110 transition-transform">🟢</span>
+                <span class="font-black text-lg">비건 (Vegan)</span>
+                <span class="text-[10px] text-emerald-100 mt-0.5">순수 식물성 재료만!</span>
+            </button>
+            <button onclick="submitAnswer(false)" class="group bg-gradient-to-br from-rose-500 to-orange-600 hover:from-rose-400 hover:to-orange-500 active:scale-95 text-white p-4 rounded-2xl shadow-md hover:shadow-rose-100 flex flex-col items-center justify-center transition-all">
+                <span class="text-3xl mb-1 group-hover:scale-110 transition-transform">❌</span>
+                <span class="font-black text-lg">논비건 (Non-Vegan)</span>
+                <span class="text-[10px] text-rose-100 mt-0.5">숨겨진 동물성이 있다!</span>
+            </button>
+        </div>
+
+        <!-- Hidden Explanatory Popup Inside Card -->
+        <div id="explanation-modal" class="hidden absolute inset-x-4 bottom-4 top-20 bg-white/95 rounded-2xl border-4 border-slate-700 p-5 shadow-2xl flex flex-col justify-between z-10 backdrop-blur-sm animate-fade-in">
+            <div class="overflow-y-auto max-h-[350px] pr-1">
+                <div class="flex items-center gap-3 border-b pb-3 mb-3">
+                    <span id="eval-stamp" class="text-4xl">⭕</span>
+                    <div>
+                        <h4 id="eval-title" class="font-black text-lg">정답이라네!</h4>
+                        <p class="text-[10px] text-slate-500">청개구리 연구소장의 비건 한식 분석 리포트</p>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 block uppercase">판정 음식</span>
+                        <p id="eval-dish-name" class="font-bold text-emerald-900 serif-font">도토리묵무침</p>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 block uppercase">비건 여부</span>
+                        <span id="eval-status-badge" class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded mt-1">비건 완료</span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 block uppercase">청개구리 소장의 정밀 분석</span>
+                        <p id="eval-explanation" class="text-xs text-slate-700 leading-relaxed mt-1">
+                            전통 식재료로 만드는 도토리묵무침은 채소와 순수 간장, 깨소금, 참기름으로 맛을 내는 안전한 비건 요리라네! 다만, 시판 식당에서는 간혹 감칠맛을 위해 소고기 다시다나 참치액을 쓰는 곳이 있어 밖에서 드실 때는 꼭 연구소처럼 꼼꼼하게 물어봐야 한다네!
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <button id="next-btn" onclick="nextQuestion()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-sm mt-4 flex items-center justify-center gap-2">
+                <span>다음 단계로 가기</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden p-6 flex-col items-center justify-between flex-grow text-center">
+        <div class="w-full flex flex-col items-center">
+            <div class="relative w-40 h-40 mb-4">
+                <div id="result-glow" class="absolute inset-0 bg-yellow-100 rounded-full animate-pulse opacity-50"></div>
+                <!-- Interactive Result Frog SVG -->
+                <svg id="frog-avatar-result" class="w-full h-full drop-shadow-md" viewBox="0 0 200 200">
+                    <ellipse cx="100" cy="170" rx="60" ry="15" fill="#e2e8f0" />
+                    <ellipse cx="100" cy="130" rx="55" ry="40" fill="#4ade80" />
+                    <!-- Dynamic details modified dynamically in JS -->
+                    <ellipse cx="100" cy="95" rx="50" ry="35" fill="#4ade80" />
+                    <circle cx="65" cy="70" r="18" fill="#4ade80" />
+                    <circle cx="135" cy="70" r="18" fill="#4ade80" />
+                    <circle cx="65" cy="70" r="12" fill="#ffffff" />
+                    <circle cx="135" cy="70" r="12" fill="#ffffff" />
+                    <circle id="res-pupil-l" cx="65" cy="70" r="6" fill="#1e293b" />
+                    <circle id="res-pupil-r" cx="135" cy="70" r="6" fill="#1e293b" />
+                    <path id="res-mouth" d="M 80 105 Q 100 120 120 105" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none" />
+                    <!-- Chef Hat -->
+                    <path d="M 70 55 Q 100 30 130 55 L 125 65 L 75 65 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+                </svg>
+            </div>
+
+            <h3 class="serif-font text-2xl font-black text-emerald-950">연구 보고서 완료!</h3>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl px-6 py-4 my-4 w-full">
+                <p class="text-xs text-slate-500 uppercase tracking-wider font-bold">자네의 비건 한식 레벨</p>
+                <h4 id="result-level" class="text-xl font-black text-emerald-800 mt-1">새내기 연구원 🐸</h4>
+                <p id="result-score-txt" class="text-xs font-semibold text-slate-600 mt-1">총 5개 중 3개를 맞췄네!</p>
+            </div>
+            
+            <p id="result-commentary" class="text-xs text-slate-600 leading-relaxed px-2">
+                "이보게나 후배님, 아직 배울 게 산더미라네! 한식의 액젓과 숨은 육수들은 은밀하게 숨어있거든. 하지만 5년 차의 열정이라면 금방 내 30년 비법을 다 전수받을 수 있을 걸세!"
+            </p>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-3 mt-6">
+            <button onclick="restartGame()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-xl text-xs transition-colors">
+                <i class="fas fa-undo mr-1"></i> 다시 분석하기
+            </button>
+            <button onclick="toggleSubstitutionGuide()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-xl text-xs shadow-md transition-colors">
+                <i class="fas fa-seedling mr-1"></i> 비건 한식 팁 보기
+            </button>
+        </div>
+    </div>
+
+    <div id="substitute-modal" class="hidden absolute inset-0 bg-white z-20 flex flex-col justify-between p-6">
+        <div>
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h3 class="serif-font text-lg font-black text-emerald-950 flex items-center gap-1.5">
+                    <span>🌱</span> 청개구리 소장의 대체 비법 노트
+                </h3>
+                <button onclick="toggleSubstitutionGuide()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4 overflow-y-auto max-h-[420px] pr-1">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    "비건 지향 5년 차라고 해도 바깥 음식이나 집밥 요리할 때 매번 헷갈리는 재료들이 있지? 내 30년 연구 노하우를 몇 개 적어두었으니 가슴에 새기게나!"
+                </p>
+
+                <div class="space-y-3">
+                    <div class="bg-amber-50 rounded-xl p-3 border border-amber-200/50">
+                        <h4 class="font-bold text-xs text-amber-900 flex items-center gap-1.5">
+                            <i class="fas fa-fish"></i> 멸치 육수 대체제
+                        </h4>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                            말린 표고버섯 슬라이스, 다시마, 그리고 무를 도톰하게 썰어 함께 우려내면 멸치 이상의 감칠맛과 시원한 맛이 우러난다네.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200/50">
+                        <h4 class="font-bold text-xs text-emerald-950 flex items-center gap-1.5">
+                            <i class="fas fa-tint"></i> 까나리/멸치 액젓 대체제
+                        </h4>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                            한식 국간장에 소금을 살짝 더하거나 연두 등의 야채 에센스를 사용해보게. 국산 '어사 재래 간장'이나 연한 콩 발효 요리 에센스가 최고지!
+                        </p>
+                    </div>
+
+                    <div class="bg-yellow-50 rounded-xl p-3 border border-yellow-200/50">
+                        <h4 class="font-bold text-xs text-yellow-950 flex items-center gap-1.5">
+                            <i class="fas fa-cube"></i> 고기 육수/다시다 대체제
+                        </h4>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                            야채 스프 스톡 큐브도 훌륭하지만, 전통 된장을 아주 묽게 타서 팽이버섯과 함께 끓여내면 신비하게 고기 감칠맛이 연출된다네.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button onclick="toggleSubstitutionGuide()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-xs mt-4">
+            돌아가기
+        </button>
+    </div>
+
+</div>
+
+<script>
+    // Sound Manager via Tone.js
+    let isMuted = false;
+    let synth = null;
+
+    function initAudio() {
+        if (!synth) {
+            synth = new Tone.Synth({
+                oscillator: { type: 'sine' },
+                envelope: {
+                    attack: 0.05,
+                    decay: 0.1,
+                    sustain: 0.3,
+                    release: 0.8
+                }
+            }).toDestination();
+        }
+    }
+
+    function playSound(type) {
+        if (isMuted) return;
+        try {
+            initAudio();
+            Tone.start();
+            if (type === 'click') {
+                synth.triggerAttackRelease("C4", "8n");
+            } else if (type === 'correct') {
+                const now = Tone.now();
+                synth.triggerAttackRelease("E5", "16n", now);
+                synth.triggerAttackRelease("G5", "16n", now + 0.1);
+                synth.triggerAttackRelease("C6", "8n", now + 0.2);
+            } else if (type === 'wrong') {
+                const now = Tone.now();
+                synth.triggerAttackRelease("F4", "8n", now);
+                synth.triggerAttackRelease("D4", "4n", now + 0.15);
+            } else if (type === 'complete') {
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "8n", now);
+                synth.triggerAttackRelease("E5", "8n", now + 0.15);
+                synth.triggerAttackRelease("G5", "8n", now + 0.3);
+                synth.triggerAttackRelease("C6", "2n", now + 0.45);
+            }
+        } catch (e) {
+            console.warn("Audio Context error: ", e);
+        }
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        const icon = document.getElementById('mute-icon');
+        if (isMuted) {
+            icon.className = 'fas fa-volume-mute text-slate-400';
+        } else {
+            icon.className = 'fas fa-volume-up text-emerald-300';
+        }
+    }
+
+    // Game Database (5 handpicked tricky Korean vegan/non-vegan questions)
+    const questions = [
+        {
+            dish: "평양냉면 (Pyongyang Naengmyeon)",
+            icon: "🍜",
+            description: "삼삼한 감칠맛의 맑은 육수, 메밀면 위에 편육 무가 정갈하게 얹어진 최고의 여름 전통 한식이구먼.",
+            isVegan: false,
+            dialogue: "맑은 국물을 보니 아주 시원해 보이는구먼. 이 평양냉면 육수는 채식주의자에게 과연 안전할까?",
+            explanation: "평양냉면의 동치미 국물처럼 생긴 투명한 냉면 육수는 사실 **소고기 사태, 돼지고기, 닭고기** 등을 오랜 시간 정성껏 끓여 우려낸 **순수 고기 육수**라네! 간혹 동치미를 섞기도 하지만 육수 베이스 자체가 고기라 엄격한 비건은 피해야 할 논비건의 끝판왕이지."
+        },
+        {
+            dish: "전통 약과 (Traditional Yakgwa)",
+            icon: "🍪",
+            description: "밀가루에 기름을 넣고 반죽하여 기름에 지진 뒤 달콤한 청에 조려낸 우리나라 고유의 고급 간식이라네.",
+            isVegan: false,
+            dialogue: "약과는 밀가루와 기름으로 만드니 식물성처럼 보이지? 한번 지혜롭게 판단해 보게나!",
+            explanation: "약과(藥菓)는 이름답게 약이 되는 과자라 하여 설탕 대신 **'벌청(꿀)'**을 반죽과 단맛 조림물로 아주 다량 사용한다네. 꿀은 벌들의 노동력 착취물로 분류되어 비건 지향인들은 기피하지! 무설탕/조청 약과인지 확인해야 한단다."
+        },
+        {
+            dish: "단호박죽 (Sweet Pumpkin Porridge)",
+            icon: "🥣",
+            description: "잘 익은 단호박을 삶아 으깨고 찹쌀가루를 물에 풀어 쫀득한 옹심이, 팥과 함께 달콤하게 끓여낸 별미라네.",
+            isVegan: true,
+            dialogue: "겨울철에 아주 보양식으로 제격이지. 이 달콤한 죽은 안심하고 먹을 수 있을지 어떨지?",
+            explanation: "단호박죽은 전통적으로 순수 **단호박, 찹쌀가루, 설탕, 소금, 팥** 등의 100% 식물성 재료로만 맛을 내는 아주 훌륭한 **비건 한식**이라네! 우유나 버터 없이도 풍부하고 달콤한 크리미함을 주니 비건들의 보배 같은 요리지."
+        },
+        {
+            dish: "식당 배추김치 (Standard Restaurant Kimchi)",
+            icon: "🥬",
+            description: "아삭한 배추를 절여 고춧가루, 마늘, 생강을 가득 듬뿍 넣고 빨갛게 버무려 낸 한국인의 영원한 동반자이지.",
+            isVegan: false,
+            dialogue: "한식 식당에 가면 밑반찬으로 깔리는 국민 김치! 야채 배추로 만들었으니 무조건 비건일까?",
+            explanation: "아쉽게도 시중의 일반 배추김치는 감칠맛과 감미를 내기 위해 **새우젓, 멸치액젓, 까나리액젓** 등을 아낌없이 풍부히 넣는단다. 절 한옥 사찰 등에서 만드는 '사찰김치' 외에는 보통 젓갈이 들어가므로 밖에서는 논비건으로 간주해야 해."
+        },
+        {
+            dish: "전통 도토리묵무침 (Standard Acorn Jelly)",
+            icon: "🥗",
+            description: "자연에서 온 쌉싸름한 도토리 전분을 걸러 굳힌 묵에 향긋한 오이, 상추, 고추를 넣어 간장 양념에 무쳐낸 요리라네.",
+            isVegan: true,
+            dialogue: "산속 식당이나 계곡 근처에서 먹는 도토리묵무침! 이 고소한 한 접시는 비건에 부합할까?",
+            explanation: "정답은 **비건**이네! 야채와 묵, 그리고 간장, 고춧가루, 깨, 들기름(참기름) 양념이 베이스이므로 전통식은 비건 요리로 안심하고 먹을 수 있어. 다만, 일반 프랜차이즈 식당에서는 간혹 양념 간장에 맛을 내려고 '소고기 조미료'를 소량 섞기도 하니 유의하세!"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startGame() {
+        playSound('click');
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        currentQuestionIndex = 0;
+        score = 0;
+        updateScoreBadge();
+        loadQuestion();
+    }
+
+    function updateScoreBadge() {
+        document.getElementById('score-badge').innerText = `점수: ${score} / 5`;
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        
+        // Progress bar updates
+        const progress = Math.round((currentQuestionIndex / questions.length) * 100);
+        document.getElementById('progress-bar').style.width = `${progress}%`;
+        document.getElementById('progress-text').innerText = `문제 ${currentQuestionIndex + 1} / ${questions.length}`;
+        document.getElementById('progress-percent').innerText = `${progress}% 완료`;
+
+        // Update Card details
+        document.getElementById('dish-name').innerText = q.dish;
+        document.getElementById('dish-icon').innerText = q.icon;
+        document.getElementById('dish-description').innerText = q.description;
+        document.getElementById('dialogue-text').innerText = `"${q.dialogue}"`;
+
+        // Reset frog reaction to natural thinking state
+        setFrogExpression('thinking');
+
+        // Close explanation if open
+        document.getElementById('explanation-modal').classList.add('hidden');
+    }
+
+    // Dynamic Animation of the Frog Avatar in Game Screen
+    function setFrogExpression(expression) {
+        const pL = document.getElementById('pupil-l');
+        const pR = document.getElementById('pupil-r');
+        const mouth = document.getElementById('frog-mouth');
+        const badge = document.getElementById('frog-expression-badge');
+
+        if (expression === 'thinking') {
+            badge.innerText = "진지";
+            badge.className = "bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded text-[9px] font-bold";
+            pL.setAttribute('cy', '72'); // Looking down
+            pR.setAttribute('cy', '72');
+            mouth.setAttribute('d', 'M 85 125 Q 100 120 115 125'); // Neutral straight line
+        } else if (expression === 'correct') {
+            badge.innerText = "행복! 🐸";
+            badge.className = "bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded text-[9px] font-bold animate-bounce";
+            pL.setAttribute('cy', '68'); // Big happy eyes looking up
+            pR.setAttribute('cy', '68');
+            mouth.setAttribute('d', 'M 75 120 Q 100 145 125 120'); // Wide open smile
+        } else if (expression === 'wrong') {
+            badge.innerText = "눈물.. 😭";
+            badge.className = "bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded text-[9px] font-bold";
+            pL.setAttribute('cy', '74'); // Crying eyes looking low
+            pR.setAttribute('cy', '74');
+            mouth.setAttribute('d', 'M 80 135 Q 100 115 120 135'); // Sad frown
+        }
+    }
+
+    // Handle user's decision (True = Vegan, False = Non-Vegan)
+    function submitAnswer(userSaysVegan) {
+        const q = questions[currentQuestionIndex];
+        const isCorrect = (userSaysVegan === q.isVegan);
+
+        const evalStamp = document.getElementById('eval-stamp');
+        const evalTitle = document.getElementById('eval-title');
+        const evalDishName = document.getElementById('eval-dish-name');
+        const evalStatusBadge = document.getElementById('eval-status-badge');
+        const evalExplanation = document.getElementById('eval-explanation');
+
+        evalDishName.innerText = q.dish;
+
+        if (q.isVegan) {
+            evalStatusBadge.innerText = "🍀 순수 식물성 비건 요리";
+            evalStatusBadge.className = "inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded mt-1";
+        } else {
+            evalStatusBadge.innerText = "⚠️ 어패류/동물성 함정 숨어있음";
+            evalStatusBadge.className = "inline-block bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-0.5 rounded mt-1";
+        }
+
+        evalExplanation.innerHTML = q.explanation;
+
+        if (isCorrect) {
+            score++;
+            playSound('correct');
+            evalStamp.innerText = "⭕";
+            evalTitle.innerText = "대단하구만! 정답이네!";
+            evalTitle.className = "font-black text-lg text-emerald-700";
+            setFrogExpression('correct');
+        } else {
+            playSound('wrong');
+            evalStamp.innerText = "❌";
+            evalTitle.innerText = "아쉽게도 틀렸다네..!";
+            evalTitle.className = "font-black text-lg text-rose-600";
+            setFrogExpression('wrong');
+        }
+
+        updateScoreBadge();
+
+        // If it's the last question, change the modal button text
+        const nextBtn = document.getElementById('next-btn');
+        if (currentQuestionIndex === questions.length - 1) {
+            nextBtn.innerHTML = `<span>연구 보고서 확인하기</span> <i class="fas fa-clipboard-list"></i>`;
+        } else {
+            nextBtn.innerHTML = `<span>다음 단계로 가기</span> <i class="fas fa-arrow-right"></i>`;
+        }
+
+        // Show the explanation overlay
+        document.getElementById('explanation-modal').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        playSound('click');
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        playSound('complete');
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+
+        const finalScoreTxt = document.getElementById('result-score-txt');
+        const levelTxt = document.getElementById('result-level');
+        const commentary = document.getElementById('result-commentary');
+
+        finalScoreTxt.innerText = `총 ${questions.length}개 문제 중 ${score}개를 명쾌하게 맞추셨네!`;
+
+        // Update frog result expressions dynamically on Result SVG
+        const resPupilL = document.getElementById('res-pupil-l');
+        const resPupilR = document.getElementById('res-pupil-r');
+        const resMouth = document.getElementById('res-mouth');
+
+        if (score === 5) {
+            levelTxt.innerText = "👑 수석 비건 파트너 (마스터)";
+            levelTxt.className = "text-xl font-black text-amber-600 mt-1";
+            commentary.innerText = `"자네 대단하군! 30년 차인 내가 다 깜짝 놀랐네. 5년 동안 아주 훌륭한 길을 걸어온 증거로세. 당장 우리 연구소의 공동 소장 부소장으로 임명하겠네! 축하해!"`;
+            resPupilL.setAttribute('cy', '66');
+            resPupilR.setAttribute('cy', '66');
+            resMouth.setAttribute('d', 'M 70 115 Q 100 150 130 115'); // Gigantic frog smile
+        } else if (score >= 3) {
+            levelTxt.innerText = "🌱 정식 수석 연구원 🐸";
+            levelTxt.className = "text-xl font-black text-emerald-800 mt-1";
+            commentary.innerText = `"오, 훌륭하네! 5년 차의 관록이 제대로 느껴져. 아깝게 함정에 빠진 한두 가지만 보완한다면 자네도 머지않아 한식 비건의 명인이 될 것이 분명하네!"`;
+            resPupilL.setAttribute('cy', '68');
+            resPupilR.setAttribute('cy', '68');
+            resMouth.setAttribute('d', 'M 75 120 Q 100 138 125 120'); // Decent smile
+        } else {
+            levelTxt.innerText = "🌾 새내기 실습 연구원 🐸";
+            levelTxt.className = "text-xl font-black text-slate-700 mt-1";
+            commentary.innerText = `"허허, 아직 비건 한식에 은밀하게 숨은 육수들의 정체를 꿰뚫진 못했군! 하지만 실망하지 말게. 비건은 긴 여정이니까. 내 대체 노트를 꼼꼼하게 읽어보고 다시 도전해 보게나!"`;
+            resPupilL.setAttribute('cy', '72');
+            resPupilR.setAttribute('cy', '72');
+            resMouth.setAttribute('d', 'M 85 125 Q 100 125 115 125'); // Awkward flat face
+        }
+    }
+
+    function restartGame() {
+        playSound('click');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function toggleSubstitutionGuide() {
+        playSound('click');
+        const modal = document.getElementById('substitute-modal');
+        if (modal.classList.contains('hidden')) {
+            modal.classList.remove('hidden');
+        } else {
+            modal.classList.add('hidden');
+        }
+    }
+</script>
+</body>
+</html>
